@@ -1,0 +1,231 @@
+Brainwave MAC Direction
+e0:7d:ea:e6:46:56
+AT+BIND=E07D,EA,E64656
+
+=========
+=========
+/*
+SKETCH
+*/
+#include <SoftwareSerial.h>
+SoftwareSerial BTSerial(10, 11); // RX | TX
+void setup()
+{
+//pinMode(9, OUTPUT); // this pin will pull the HC-05 pin 34 (key pin) HIGH to switch module to AT mode
+//digitalWrite(9, HIGH);
+Serial.begin(9600);
+Serial.println("Enter AT commands:");
+BTSerial.begin(38400); // HC-05 default speed in AT command more
+}
+void loop()
+{
+// Keep reading from HC-05 and send to Arduino Serial Monitor
+if (BTSerial.available())
+Serial.write(BTSerial.read());
+// Keep reading from Arduino Serial Monitor and send to HC-05
+if (Serial.available())
+BTSerial.write(Serial.read());
+}
+
+=========
+Comandos AT:
+AT
+AT+RESET
+AT+NAME=INTEGRADORA
+AT+ROLE=1
+AT+UART=57600,0,0
+AT+PSWD="0000"
+AT+CMODE=0
+AT+BIND=E07D,EA,E64656
+AT+CLASS=0
+
+AT+ROLE?
+AT+PSWD?
+AT+BIND?
+=========
+
+=========
+/*
+CONCENTRACION
+*/
+int ft = 0;
+const int led1 = 4, led2 = 5, led3 = 6, led4 = 7, led5 = 8, led6 = 9, led7 = 10, led8 = 11, led9 = 12, led10 = 13;
+long us = 0;
+bool tx = false;
+byte com[64] = {0}, dput = 0, at = 0, db = 0, sly = 0;
+
+void setup() {
+  // Configurar los pines como salida
+  pinMode(led1, OUTPUT);
+  pinMode(led2, OUTPUT);
+  pinMode(led3, OUTPUT);
+  pinMode(led4, OUTPUT);
+  pinMode(led5, OUTPUT);
+  pinMode(led6, OUTPUT);
+  pinMode(led7, OUTPUT);
+  pinMode(led8, OUTPUT);
+  pinMode(led9, OUTPUT);
+  pinMode(led10, OUTPUT);
+Serial.begin(57600); //BORRAR
+}
+void loop()
+{
+if(gd() == 170)
+{
+if(gd() == 170)
+{
+ft = gd();
+if(ft > 169)
+return;
+dput = 0;
+for(int i = 0; i < ft; i++)
+{
+com[i] = gd();
+dput += com[i];
+}
+sly = gd();
+dput = 255 - dput;
+if(sly == dput)
+{
+db = 200;
+at = 0;
+for(int i = 0; i < ft; i++)
+{
+switch (com[i])
+{
+case 2:
+i++;
+db = com[i];
+tx = true;
+break;
+case 4:
+i++;
+at = com[i];
+break;
+case 0x80:
+i = i + 3;
+break;
+case 0x83:
+i = i + 25;
+break;
+default:
+break;
+}}
+#if !0
+if(tx)
+{
+switch(at / 10)
+{
+case 0:
+digitalWrite(D1, HIGH);digitalWrite(D2, LOW),digitalWrite(D3, LOW);digitalWrite(D4, LOW);digitalWrite(D5, LOW);
+digitalWrite(D6, LOW );digitalWrite(D7, LOW),digitalWrite(D8, LOW);digitalWrite(D9, LOW);digitalWrite(D10, LOW);
+break;
+case 1:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, LOW);digitalWrite(D4, LOW);digitalWrite(D5, LOW);
+digitalWrite(D6, LOW );digitalWrite(D7, LOW );digitalWrite(D8, LOW);digitalWrite(D9, LOW);digitalWrite(D10, LOW);
+break;
+case 2:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, LOW);digitalWrite(D5, LOW);
+digitalWrite(D6, LOW );digitalWrite(D7, LOW );digitalWrite(D8, LOW );digitalWrite(D9, LOW);digitalWrite(D10, LOW);
+break;
+case 3:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, LOW);
+digitalWrite(D6, LOW );digitalWrite(D7, LOW );digitalWrite(D8, LOW );digitalWrite(D9, LOW );digitalWrite(D10, LOW);
+break;
+case 4:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, LOW );digitalWrite(D7, LOW );digitalWrite(D8, LOW );digitalWrite(D9, LOW );digitalWrite(D10, LOW);
+break;
+case 5:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, HIGH);digitalWrite(D7, LOW );digitalWrite(D8, LOW );digitalWrite(D9, LOW );digitalWrite(D10, LOW);
+break;
+case 6:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, HIGH);digitalWrite(D7, HIGH);digitalWrite(D8, LOW );digitalWrite(D9, LOW );digitalWrite(D10, LOW);
+break;
+case 7:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, HIGH);digitalWrite(D7, HIGH);digitalWrite(D8, HIGH);digitalWrite(D9, LOW );digitalWrite(D10, LOW);
+break;
+case 8:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, HIGH);digitalWrite(D7, HIGH);digitalWrite(D8, HIGH);digitalWrite(D9, HIGH);digitalWrite(D10, LOW);
+break;
+case 9:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, HIGH);digitalWrite(D7, HIGH);digitalWrite(D8, HIGH);digitalWrite(D9, HIGH);digitalWrite(D10, HIGH);
+break;
+case 10:
+digitalWrite(D1, HIGH);digitalWrite(D2, HIGH);digitalWrite(D3, HIGH);digitalWrite(D4, HIGH);digitalWrite(D5, HIGH);
+digitalWrite(D6, HIGH);digitalWrite(D7, HIGH);digitalWrite(D8, HIGH);digitalWrite(D9, HIGH);digitalWrite(D10, HIGH);
+break;
+}}
+#endif
+tx = false;
+}else{}}}}
+byte gd()
+{
+int dx;
+while(!Serial.available());
+dx = Serial.read();
+return dx;
+}
+=========
+
+//  SerialIn_SerialOut_004
+//
+//  Uses hardware serial to talk to the host computer and Software Serial for communication with the bluetooth module
+//
+//  What ever is entered in the serial monitor is sent to the connected device
+//  Anything received from the connected device is copied to the serial monitor
+//
+//  Pins
+//  BT VCC to Arduino 5V out. 
+//  BT GND to GND
+//  Arduino D8 (SS RX) - BT TX no need voltage divider 
+//  Arduino D9 (SS TX) - BT RX through a voltage divider (5v to 3.3v)
+//
+ 
+#include <SoftwareSerial.h>
+SoftwareSerial BTserial(8, 9); // RX, TX
+ 
+char c=' ';
+boolean NL = true;
+ 
+void setup() 
+{
+	pinMode(9, OUTPUT); // this pin will pull the HC-05 pin 34 (key pin) HIGH to switch module to AT mode
+	digitalWrite(9, HIGH);
+    Serial.begin(9600);
+    Serial.print("Sketch:   ");   Serial.println(__FILE__);
+    Serial.print("Uploaded: ");   Serial.println(__DATE__);
+    Serial.println(" ");
+ 
+    BTserial.begin(38400);  
+    Serial.println("BTserial started at 38400");
+    Serial.println(" ");
+}
+ 
+void loop()
+{
+    // Read from the Bluetooth module and send to the Arduino Serial Monitor
+    if (BTserial.available())
+    {
+        c = BTserial.read();
+        Serial.write(c);
+    }
+ 
+ 
+    // Read from the Serial Monitor and send to the Bluetooth module
+    if (Serial.available())
+    {
+        c = Serial.read();
+        BTserial.write(c);   
+ 
+        // Echo the user input to the main window. The ">" character indicates the user entered text.
+        if (NL) { Serial.print(">");  NL = false; }
+        Serial.write(c);
+        if (c==10) { NL = true; }
+    }
+}
